@@ -3,7 +3,6 @@ import browser from "webextension-polyfill";
 import onStartupStoreCleanup from "../background/handlers/onStartupStoreCleanup";
 import $ from "../common/ts/$";
 import $$ from "../common/ts/$$";
-import { sendAdLog } from "../common/ts/adLog";
 import { readFile, saveFile } from "../common/ts/file";
 import findChannelFromTwitchTvUrl from "../common/ts/findChannelFromTwitchTvUrl";
 import isChannelWhitelisted from "../common/ts/isChannelWhitelisted";
@@ -116,7 +115,6 @@ const otherProtocolsCheckboxElement = $(
 const adLogEnabledCheckboxElement = $(
   "#ad-log-enabled-checkbox"
 ) as HTMLInputElement;
-const adLogSendButtonElement = $("#ad-log-send-button") as HTMLButtonElement;
 const adLogExportButtonElement = $(
   "#ad-log-export-button"
 ) as HTMLButtonElement;
@@ -218,33 +216,6 @@ function main() {
   // Ad log
   adLogEnabledCheckboxElement.addEventListener("change", () => {
     store.state.adLogEnabled = adLogEnabledCheckboxElement.checked;
-  });
-  adLogSendButtonElement.addEventListener("click", async () => {
-    if (!isChromium) {
-      let response: boolean;
-      try {
-        response = await browser.permissions.request({
-          data_collection: ["websiteContent"],
-        });
-      } catch (error) {
-        console.error(error);
-        response = confirm(
-          "Allow extension developer to collect website content?"
-        );
-      }
-      if (!response) {
-        alert("Log sending cancelled. Permission not granted.");
-        return;
-      }
-    }
-    const success = await sendAdLog();
-    if (success === null) {
-      return alert("No log entries to send.");
-    }
-    if (!success) {
-      return alert("Failed to send log.");
-    }
-    alert("Log sent successfully.");
   });
   adLogExportButtonElement.addEventListener("click", () => {
     saveFile(

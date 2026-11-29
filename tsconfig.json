@@ -4,6 +4,7 @@
     "target": "es2023",
     "module": "preserve",
     "moduleResolution": "bundler",
+    "types": ["chrome", "node", "webextension-polyfill"],
     "noEmit": true,
     "strict": true,
     "skipLibCheck": true,
